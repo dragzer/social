@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  plugin:
+    name: Plugin social (reusable workflow)
+    uses: dragzer/build/.github/workflows/plugin-ci.yml@v0.1.5
+    with:
+      plugin_id: social
+      plugin_path: plugin
+      system_ref: main
+      build_version: v0.1.5
