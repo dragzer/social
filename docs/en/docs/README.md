@@ -2,7 +2,7 @@
 
 **English** | [中文](../../zh/docs/README.md)
 
-The `social` plugin declares 8 admin OAuth/OIDC providers and 3 member providers; the administrator selects which vendors to open at install time. The OAuth login, binding, unbinding, audit and configuration UI live in the `dragzer/system` host.
+The `social` plugin declares 11 OAuth/OIDC providers (dual surface `both`: `apple`, `github`, `gitlab`, `google`, `wechat`; admin-only `admin`: `dingtalk`, `feishu`, `wecom`; member-only `member`: `wechat_mini`, `wechat_mp`, `douyin`); the administrator selects which vendors to open at install time. The OAuth login, binding, unbinding, audit and configuration UI live in the `dragzer/system` host.
 
 - Plugin ID: `social`
 - Name: 社交登录 / Social Login (`name` / `nameEn` in `manifest.json`)
@@ -19,7 +19,7 @@ dzb assemble -workspace /tmp/staging -system /path/to/system -dir . -force
 cd /tmp/staging/server && go build ./...
 ```
 
-This plugin's `server/migrations/001_init.sql` idempotently adds `plugin_id`, its index and uniqueness guard to `sys_social_provider`, adopts legacy rows, and seeds `social.enabledProviders` (default `[]`, fail closed) on install.
+This plugin's `server/migrations/001_init.sql` idempotently adds `plugin_id`, its index and uniqueness guard to `sys_social_provider`, adopts legacy rows, and seeds `social.enabledProviders` (default `[]`, fail closed) on install; `server/migrations/002_dual_surface_providers.sql` moves existing dual-surface vendors' `user_type` from `admin` to `both`.
 
 Rebuild and restart admin-api / jobs-runner, then log in as the platform super administrator:
 

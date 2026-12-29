@@ -2,7 +2,9 @@
 // installable plugin. At install time the administrator selects which of the
 // providers to open; only those appear in the catalog, config form and login
 // pages. Admin (sys_user) and member providers are separated by UserType so
-// enabling this plugin can never leak wechat_mini into the admin login page.
+// enabling this plugin can never leak wechat_mini into the admin login page;
+// vendors that legitimately serve both surfaces (Apple, GitHub, GitLab, Google,
+// WeChat) declare UserTypeBoth.
 package social
 
 import (
@@ -38,10 +40,10 @@ func (Plugin) Meta() plugin.Meta {
 
 func (Plugin) Routes() []plugin.Route { return nil }
 
-// Migrations contributes migrations/001_init.sql to the host migration engine.
-// Without this the plugin's schema work (sys_social_provider.plugin_id and the
-// social.enabledProviders config seed) would never run on install, leaving the
-// install-time provider selection with nowhere to write.
+// Migrations contributes every embedded migrations/*.sql file to the host
+// migration engine. Without Migrator implemented, the plugin's schema work
+// (sys_social_provider.plugin_id, the social.enabledProviders config seed and
+// the dual-surface user_type update) would never run on install.
 func (Plugin) Migrations() []plugin.Migration {
 	entries, err := fs.ReadDir(migrationFS, "migrations")
 	if err != nil {
@@ -66,14 +68,15 @@ func (Plugin) Migrations() []plugin.Migration {
 	return migrations
 }
 
-// AuthProviders lists every provider this plugin owns. The eight admin
-// providers and three member providers are distinguished by UserType, which is
-// intrinsic to each provider type and enforced by the kernel.
+// AuthProviders lists every provider this plugin owns. UserType is intrinsic to
+// each provider type and enforced by the kernel: Apple, GitHub, GitLab, Google
+// and WeChat serve both account surfaces (UserTypeBoth); DingTalk, Feishu and
+// WeCom are admin-only; WeChat Mini Program, WeChat MP and Douyin are
+// member-only.
 func (Plugin) AuthProviders() []oauth.AuthProviderSpec {
 	return []oauth.AuthProviderSpec{
-		// Admin surface (sys_user)
 		{
-			Type: "apple", UserType: oauth.UserTypeAdmin,
+			Type: "apple", UserType: oauth.UserTypeBoth,
 			LabelKey: "system.settings.authProvider.typeApple", IconKey: "apple",
 			SingleInstance: true, Defaults: mustDefaults("apple"),
 		},
@@ -88,22 +91,22 @@ func (Plugin) AuthProviders() []oauth.AuthProviderSpec {
 			SingleInstance: true, Defaults: mustDefaults("feishu"),
 		},
 		{
-			Type: "github", UserType: oauth.UserTypeAdmin,
+			Type: "github", UserType: oauth.UserTypeBoth,
 			LabelKey: "system.settings.authProvider.typeGithub", IconKey: "github",
 			SingleInstance: true, Defaults: mustDefaults("github"),
 		},
 		{
-			Type: "gitlab", UserType: oauth.UserTypeAdmin,
+			Type: "gitlab", UserType: oauth.UserTypeBoth,
 			LabelKey: "system.settings.authProvider.typeGitlab", IconKey: "gitlab",
 			SingleInstance: true, Defaults: mustDefaults("gitlab"),
 		},
 		{
-			Type: "google", UserType: oauth.UserTypeAdmin,
+			Type: "google", UserType: oauth.UserTypeBoth,
 			LabelKey: "system.settings.authProvider.typeGoogle", IconKey: "google",
 			SingleInstance: true, Defaults: mustDefaults("google"),
 		},
 		{
-			Type: "wechat", UserType: oauth.UserTypeAdmin,
+			Type: "wechat", UserType: oauth.UserTypeBoth,
 			LabelKey: "system.settings.authProvider.typeWechat", IconKey: "wechat",
 			SingleInstance: true, Defaults: mustDefaults("wechat"),
 		},

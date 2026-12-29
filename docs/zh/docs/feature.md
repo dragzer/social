@@ -10,23 +10,27 @@
 
 ## 1. 厂商类型与账号类型隔离
 
-### 1.1 管理后台支持的 8 家 Provider
+### 1.1 插件声明的 11 家 Provider（按适用账号分三档）
 
-后台社交配置（`sys_social_provider` 表）支持的 8 种 `provider_type`：
+`social` 插件通过 `plugin.AuthProviderContributor` 声明 11 种 `provider_type`，每个类型的 `UserType` 是固定的单值，取 `admin`（仅管理后台）、`member`（仅会员端）或 `both`（双端）：
 
-- `github`、`google`、`gitlab`（标准 OAuth2 / OIDC）
-- `wechat`（微信开放平台网站应用）、`dingtalk`（钉钉）、`feishu`（飞书）、`wecom`（企业微信）
-- `apple`（Apple Sign In，OIDC；采用 `response_mode=form_post`，所以回调同时支持 POST）
+- **双端 `both`**（管理后台与会员端均可使用）：`apple`、`github`、`gitlab`、`google`、`wechat`（微信开放平台网站应用）
+- **仅管理后台 `admin`**：`dingtalk`（钉钉）、`feishu`（飞书）、`wecom`（企业微信）
+- **仅会员端 `member`**：`wechat_mini`（微信小程序）、`wechat_mp`（微信公众号）、`douyin`（抖音）
+
+`apple` 采用 Apple Sign In（OIDC，`response_mode=form_post`，回调同时支持 POST）；`github`、`google`、`gitlab` 为标准 OAuth2 / OIDC；`wechat`、`dingtalk`、`feishu`、`wecom` 走厂商默认端点。
 
 ### 1.2 账号类型 `user_type`
 
-`sys_social_provider` 和 `sys_social_user` 都带 `user_type` 字段，用来隔离「后台用户社交登录」与「C 端会员社交登录」。
+`sys_social_provider` 的 `user_type` 取 `admin`、`member` 或 `both`，`sys_social_user` 仍只记录绑定发生的具体端（`admin` 或 `member`）。
 
-- **管理后台**：使用上述 8 个类型。
-- **会员配置白名单（`memberProviderTypes`）**：代码里为 C 端会员预留的第三方平台类型白名单是 **`wechat_mini`（微信小程序）、`wechat_mp`（微信公众号）、`douyin`（抖音）**。
+- **双端厂商**：`sys_social_provider` 只存一行（`user_type='both'`），管理后台与会员端共用同一份 client_id/secret 配置；两端登录分别写入各自 `user_type` 的 `sys_social_user` 绑定行，`sys_social_user_check_provider_type` 触发器接受 `p.user_type = NEW.user_type OR p.user_type = 'both'`。
+- **管理后台**：可用厂商为 `user_type IN ('admin','both')`，登录页与绑定页不会出现仅会员端的类型。
+- **会员端**：可用厂商为 `user_type IN ('member','both')`；`member_source_channel` 同样接受 `p.user_type IN ('member','both')` 的绑定。
+- **兼容**：存量库中双端厂商的旧行由 `social/server/migrations/002_dual_surface_providers.sql` 从 `admin` 更新为 `both`；核心迁移 `002_social_provider_dual_surface.sql` 放宽了 `sys_social_provider_user_type_check` 约束并重建上述触发器。
 
 :::warning 会员端 OAuth 登录尚未开放路由
-`dragzer/member` 仓库 `server/plugin.go` 的 `Routes()` 中**只包含会员 CRUD、等级 CRUD 和平台会员账号 CRUD**，并没有 C 端会员 OAuth 登录接口（代码注释标注适配器与登录端点为后续阶段规划）。`memberProviderTypes` 白名单目前作用于会员第三方绑定配置相关逻辑，不要误以为会员端已经可以直接调 `/api/member/auth/...` 登录。
+`dragzer/member` 仓库 `server/plugin.go` 的 `Routes()` 中**只包含会员 CRUD、等级 CRUD 和平台会员账号 CRUD**，并没有 C 端会员 OAuth 登录接口（代码注释标注适配器与登录端点为后续阶段规划）。双端厂商目前只在数据模型、配置目录与会员绑定读取侧生效，不要误以为会员端已经可以直接调 `/api/member/auth/...` 登录。
 :::
 
 ### 1.3 每类型单启用约束
@@ -39,7 +43,7 @@ ON public.sys_social_provider (user_type, provider_type)
 WHERE (enabled AND (deleted_at IS NULL));
 ```
 
-含义：同一 `user_type` 下同一种厂商**最多只能启用一条**配置记录；未启用的草稿配置可以保存多条备用。新建/修改或启用配置时若撞此约束，后端会返回冲突错误，提示同类型已有启用项（与 `migrations/001_init.sql` 中的 `uk_social_provider_one_enabled` 索引一致）。
+含义：同一 `user_type` 下同一种厂商**最多只能启用一条**配置记录；未启用的草稿配置可以保存多条备用。新建/修改或启用配置时若撞此约束，后端会返回冲突错误，提示同类型已有启用项（与 `migrations/001_init.sql` 中的 `uk_social_provider_one_enabled` 索引一致）。双端厂商（`user_type='both'`）同样只保留一行配置（`uk_social_provider_one_row` 对 `provider_type` 全局唯一），不会在两端各存一份。
 
 ## 2. 配置管理（社交配置 Tab）
 

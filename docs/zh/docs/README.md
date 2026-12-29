@@ -2,7 +2,7 @@
 
 [English](../../en/docs/README.md) | **中文**
 
-社交登录插件（`social`）声明 8 个后台 OAuth/OIDC provider 与 3 个会员端 provider，并在安装时由管理员勾选开放的厂商；OAuth 登录、绑定、解绑、审计与配置界面由 `dragzer/system` 宿主提供。
+社交登录插件（`social`）声明 11 个 OAuth/OIDC provider（双端 `both`：`apple`、`github`、`gitlab`、`google`、`wechat`；仅管理后台 `admin`：`dingtalk`、`feishu`、`wecom`；仅会员端 `member`：`wechat_mini`、`wechat_mp`、`douyin`），并在安装时由管理员勾选开放的厂商；OAuth 登录、绑定、解绑、审计与配置界面由 `dragzer/system` 宿主提供。
 
 - 插件 ID：`social`
 - 名称：社交登录 / Social Login（`manifest.json` 的 `name` / `nameEn`）
@@ -19,7 +19,7 @@ dzb assemble -workspace /tmp/staging -system /path/to/system -dir . -force
 cd /tmp/staging/server && go build ./...
 ```
 
-本插件的 `server/migrations/001_init.sql` 在安装时幂等地为 `sys_social_provider` 增加 `plugin_id` 列、索引与唯一约束并认领历史行，同时种子化 `social.enabledProviders`（默认 `[]`，fail closed）。
+本插件的 `server/migrations/001_init.sql` 在安装时幂等地为 `sys_social_provider` 增加 `plugin_id` 列、索引与唯一约束并认领历史行，同时种子化 `social.enabledProviders`（默认 `[]`，fail closed）；`server/migrations/002_dual_surface_providers.sql` 把存量双端厂商的 `user_type` 从 `admin` 更新为 `both`。
 
 重新编译并重启 admin-api / jobs-runner 后，用平台超管登录：
 

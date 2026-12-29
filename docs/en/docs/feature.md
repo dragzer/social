@@ -10,23 +10,27 @@ Social login allows users to use third-party platform identities to log in to th
 
 ## 1. Isolation of vendor type and account type
 
-### 1.1 8 Providers supported by the management backend
+### 1.1 11 Providers declared by the plugin (three account-type tiers)
 
-8 types of `provider_type` supported by the background social configuration (`sys_social_provider` table):
+The `social` plugin declares 11 `provider_type` values through `plugin.AuthProviderContributor`. Each type's `UserType` is a fixed single value: `admin` (management backend only), `member` (member side only) or `both` (dual surface):
 
-- `github`, `google`, `gitlab` (standard OAuth2/OIDC)
-- `wechat` (WeChat open platform website application), `dingtalk` (DingTalk), `feishu` (Feishu), `wecom` (Enterprise WeChat)
-- `apple` (Apple Sign In, OIDC; uses `response_mode=form_post`, so the callback also supports POST)
+- **Dual surface `both`** (usable by both the management backend and the member side): `apple`, `github`, `gitlab`, `google`, `wechat` (WeChat open platform website application)
+- **Management backend only `admin`**: `dingtalk` (DingTalk), `feishu` (Feishu), `wecom` (Enterprise WeChat)
+- **Member side only `member`**: `wechat_mini` (WeChat mini program), `wechat_mp` (WeChat official account), `douyin` (Douyin)
+
+`apple` uses Apple Sign In (OIDC with `response_mode=form_post`, so its callback also accepts POST); `github`, `google` and `gitlab` are standard OAuth2 / OIDC; `wechat`, `dingtalk`, `feishu` and `wecom` use vendor default endpoints.
 
 ### 1.2 Account type `user_type`
 
-Both `sys_social_provider` and `sys_social_user` carry the `user_type` field, which is used to isolate "backend user social login" and "C-side member social login".
+`sys_social_provider.user_type` is `admin`, `member` or `both`; `sys_social_user` still records only the concrete surface a binding was created on (`admin` or `member`).
 
-- **Management background**: Use the above 8 types.
-- **Member configuration whitelist (`memberProviderTypes`)**: The third-party platform type whitelist reserved for C-side members in the code is **`wechat_mini` (WeChat mini program), `wechat_mp` (WeChat official account), `douyin` (TikTok)**.
+- **Dual-surface vendors**: a single `sys_social_provider` row (`user_type='both'`) serves both the management backend and the member side with the same client_id/secret; each surface writes its own `sys_social_user` binding row, and the `sys_social_user_check_provider_type` trigger accepts `p.user_type = NEW.user_type OR p.user_type = 'both'`.
+- **Management backend**: available providers are `user_type IN ('admin','both')`; member-only types never appear on the admin login or binding pages.
+- **Member side**: available providers are `user_type IN ('member','both')`; `member_source_channel` likewise accepts bindings whose provider is `p.user_type IN ('member','both')`.
+- **Upgrade**: existing rows of dual-surface vendors are moved from `admin` to `both` by `social/server/migrations/002_dual_surface_providers.sql`; the core migration `002_social_provider_dual_surface.sql` widens `sys_social_provider_user_type_check` and recreates that trigger.
 
 :::warning Member-side OAuth login has not yet opened routing
-The `Routes()` of the `dragzer/member` warehouse `server/plugin.go` only contains member CRUD, level CRUD and platform member account CRUD**, and does not have a C-side member OAuth login interface (code comments mark the adapter and login endpoint for subsequent stages of planning). The `memberProviderTypes` whitelist currently applies to the logic related to member third-party binding configuration. Do not mistakenly think that members can already directly adjust `/api/member/auth/...` login.
+The `Routes()` of `dragzer/member` `server/plugin.go` only contains member CRUD, level CRUD and platform member account CRUD, and has no C-side member OAuth login interface (code comments mark the adapter and login endpoint as planned for a later stage). Dual-surface vendors currently take effect only in the data model, the configuration catalog and member binding reads — do not assume members can already call `/api/member/auth/...` to sign in.
 :::
 
 ### 1.3 Enable constraints for each type of list
@@ -39,7 +43,7 @@ ON public.sys_social_provider (user_type, provider_type)
 WHERE (enabled AND (deleted_at IS NULL));
 ```
 
-Meaning: Only one configuration record of the same manufacturer can be enabled under the same `user_type`; multiple unenabled draft configurations can be saved for backup. If you hit this constraint when creating/modifying or enabling a configuration, the backend will return a conflict error, indicating that there is already an enabled item of the same type (consistent with the `uk_social_provider_one_enabled` index in `migrations/001_init.sql`).
+Meaning: Only one configuration record of the same manufacturer can be enabled under the same `user_type`; multiple unenabled draft configurations can be saved for backup. If you hit this constraint when creating/modifying or enabling a configuration, the backend will return a conflict error, indicating that there is already an enabled item of the same type (consistent with the `uk_social_provider_one_enabled` index in `migrations/001_init.sql`). A dual-surface vendor (`user_type='both'`) also keeps a single configuration row (`uk_social_provider_one_row` is unique on `provider_type` globally), never one row per surface.
 
 ## 2. Configuration Management (Social Configuration Tab)
 

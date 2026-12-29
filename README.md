@@ -12,7 +12,7 @@ dragz 社交登录插件（`social`，版本 0.1.0）。
 
 ## 职责边界
 
-- **本插件声明**：8 个后台管理员 OAuth/OIDC provider（`apple`、`dingtalk`、`feishu`、`github`、`gitlab`、`google`、`wechat`、`wecom`）与 3 个会员端 provider（`wechat_mini`、`wechat_mp`、`douyin`），通过 `plugin.AuthProviderContributor` 注册；安装时由管理员勾选开放的厂商，结果写入 `sys_config` 的 `social.enabledProviders`。
+- **本插件声明**：11 个 OAuth/OIDC provider（`apple`、`dingtalk`、`feishu`、`github`、`gitlab`、`google`、`wechat`、`wecom`、`wechat_mini`、`wechat_mp`、`douyin`），通过 `plugin.AuthProviderContributor` 注册。按适用账号分三档：双端 `both` 为 `apple`、`github`、`gitlab`、`google`、`wechat`；仅管理后台 `admin` 为 `dingtalk`、`feishu`、`wecom`；仅会员端 `member` 为 `wechat_mini`、`wechat_mp`、`douyin`。安装时由管理员勾选开放的厂商，结果写入 `sys_config` 的 `social.enabledProviders`。
 - **宿主提供**：`platform/oauth` 安全原语与厂商默认端点、`/api/system/auth-providers/catalog`、社交配置页、登录页、OAuth 登录/绑定/解绑接口与审计。
 
 ## 目录
@@ -35,7 +35,7 @@ dzb assemble -workspace /tmp/staging -system /path/to/system -dir . -force
 # 然后编译 /tmp/staging/server、重启服务，并在「平台管理 → 插件管理 → social → 安装」时勾选厂商
 ```
 
-`server/migrations/001_init.sql` 在安装时幂等地为 `sys_social_provider` 补上 `plugin_id` 列、索引与唯一约束并认领历史行，同时写入 `social.enabledProviders` 默认空列表（fail closed）。
+`server/migrations/001_init.sql` 在安装时幂等地为 `sys_social_provider` 补上 `plugin_id` 列、索引与唯一约束并认领历史行，同时写入 `social.enabledProviders` 默认空列表（fail closed）；`server/migrations/002_dual_surface_providers.sql` 把存量双端厂商（`apple`、`github`、`gitlab`、`google`、`wechat`）的 `user_type` 从 `admin` 更新为 `both`。
 
 ## 独立运行
 
