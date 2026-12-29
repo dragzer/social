@@ -47,7 +47,7 @@ WHERE (enabled AND (deleted_at IS NULL));
 
 ## 2. 配置管理（社交配置 Tab）
 
-- **页面入口**：平台管理 → 配置管理 → 社交配置（`/platform/config?tab=oauth`，组件 `/system/config/index`）
+- **页面入口**：平台管理 → 配置管理 → 社交配置（`/platform/config?tab=social`，组件 `/system/config/index`）
 - **按钮挂载菜单**：`system_config_oauth`（隐藏子菜单节点）
 - **权限前缀**：`system:config:auth-provider*`，全部要求 `Platform: true`
 - **适用账号选择**：新增表单先选提供商，再按该厂商能力以多选卡片展示「平台用户 / 平台会员」并默认全选；提交的 `user_type` 折叠为 `admin` / `member` / `both`，后端校验其不超过厂商声明的适用账号范围后持久化（编辑时锁定）。双端厂商可缩小为单端或保留两端，每个厂商仍只保留一行配置。

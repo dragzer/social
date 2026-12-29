@@ -47,7 +47,7 @@ Meaning: Only one configuration record of the same manufacturer can be enabled u
 
 ## 2. Configuration Management (Social Configuration Tab)
 
-- **Page entrance**: Platform management → Configuration management → Social configuration (`/platform/config?tab=oauth`, component `/system/config/index`)
+- **Page entrance**: Platform management → Configuration management → Social configuration (`/platform/config?tab=social`, component `/system/config/index`)
 - **Button mount menu**: `system_config_oauth` (hide submenu node)
 - **Permission Prefix**: `system:config:auth-provider*`, all require `Platform: true`
 - **Account surface selection**: the create form picks a vendor first, then offers Platform user / Platform member as multi-select cards covering every surface the vendor supports (all checked by default). The submitted `user_type` collapses to `admin` / `member` / `both` and is persisted by the backend after validating it against the vendor's declared capabilities (locked on edit). A dual-surface vendor may be narrowed to one surface or kept on both, with a single row per vendor.
