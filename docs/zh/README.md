@@ -6,7 +6,7 @@ dragz 社交登录插件（`social`，版本 0.1.0）。
 
 - 插件 ID：`social`
 - 名称：社交登录
-- 说明：后台管理员与会员端的 OAuth2/OIDC 登录方式（安装时选择开放的厂商）
+- 说明：后台管理员与会员端的 OAuth2/OIDC 登录方式（启用时选择开放的厂商）
 - 依赖：`system`（宿主引擎内置）
 - 宿主仓库：[dragzer/system](https://github.com/dragzer/system)
 
@@ -28,7 +28,7 @@ dzb validate -dir . -system /path/to/system
 dzb assemble -workspace /tmp/staging -system /path/to/system -dir . -force
 ```
 
-编译并重启宿主后在「平台管理 → 插件管理 → social → 安装」勾选要开放的厂商并启用。
+编译并重启宿主后在「平台管理 → 插件管理 → social」安装插件，再在启用时勾选要开放的厂商。
 
 ## 独立运行
 

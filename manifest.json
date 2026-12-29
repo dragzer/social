@@ -4,8 +4,8 @@
   "name": "社交登录",
   "nameEn": "Social Login",
   "version": "0.1.0",
-  "description": "后台管理员与会员端的 OAuth2/OIDC 登录方式（安装时选择开放的厂商）",
-  "descriptionEn": "OAuth2/OIDC sign-in for administrators and members (choose providers at install time)",
+  "description": "后台管理员与会员端的 OAuth2/OIDC 登录方式（启用时选择开放的厂商）",
+  "descriptionEn": "OAuth2/OIDC sign-in for administrators and members (choose providers at enable time)",
   "dependsOn": [
     "system"
   ],

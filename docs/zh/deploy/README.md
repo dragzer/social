@@ -32,7 +32,7 @@ bash deploy/run.sh
 | `DRAGZ_BUILD_REPO` | `https://github.com/dragzer/build.git` | 构建/发布仓地址 |
 | `DRAGZ_BUILD_REF` | `v0.1.5` | 构建/发布仓分支/标签 |
 
-启动后在「平台管理 → 插件管理 → social → 安装」勾选厂商并启用。
+启动后在「平台管理 → 插件管理」安装 `social`，再在启用时勾选厂商。
 
 ## 生产部署
 

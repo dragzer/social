@@ -37,7 +37,7 @@ WHERE plugin_id <> 'social'
       END;
 
 -- ---------------------------------------------------------------------------
--- Seeds: install-time provider choices (fail closed when nothing is selected).
+-- Seeds: enable-time provider choices (fail closed when nothing is selected).
 -- ---------------------------------------------------------------------------
 INSERT INTO sys_config
   (config_group, config_key, name, value_type, config_value, default_value, remark)

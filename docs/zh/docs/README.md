@@ -2,7 +2,7 @@
 
 [English](../../en/docs/README.md) | **中文**
 
-社交登录插件（`social`）声明 11 个 OAuth/OIDC provider（双端 `both`：`apple`、`github`、`gitlab`、`google`、`wechat`；仅管理后台 `admin`：`dingtalk`、`feishu`、`wecom`；仅会员端 `member`：`wechat_mini`、`wechat_mp`、`douyin`），并在安装时由管理员勾选开放的厂商；OAuth 登录、绑定、解绑、审计与配置界面由 `dragzer/system` 宿主提供。
+社交登录插件（`social`）声明 11 个 OAuth/OIDC provider（双端 `both`：`apple`、`github`、`gitlab`、`google`、`wechat`；仅管理后台 `admin`：`dingtalk`、`feishu`、`wecom`；仅会员端 `member`：`wechat_mini`、`wechat_mp`、`douyin`），并在启用时由管理员勾选开放的厂商；OAuth 登录、绑定、解绑、审计与配置界面由 `dragzer/system` 宿主提供。
 
 - 插件 ID：`social`
 - 名称：社交登录 / Social Login（`manifest.json` 的 `name` / `nameEn`）
@@ -24,7 +24,7 @@ cd /tmp/staging/server && go build ./...
 重新编译并重启 admin-api / jobs-runner 后，用平台超管登录：
 
 1. 打开「平台管理 → 插件管理」（`/platform/plugins`）；
-2. 找到 `social`，点击安装并勾选要开放的厂商，再启用插件；
+2. 找到 `social`，点击安装，再在启用弹窗中勾选要开放的厂商；
 3. 未勾选的厂商不会出现在配置页、下拉筛选、登录页和 `/api/system/auth-providers/catalog`。
 
 ## 2. 启用与停用

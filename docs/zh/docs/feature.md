@@ -2,7 +2,7 @@
 
 > 本文摘自 `dragzer/system` 文档站的功能手册；文中以 `/` 开头的站内链接（如 `/features/social-login`）对应宿主文档站 <https://github.com/dragzer/system/tree/main/docs/zh>。
 >
-> 第三方 provider 的声明与安装时厂商选择由 `dragzer/social` 插件提供；OAuth2/OIDC 状态加密、CSRF 校验、绑定与会话签发由 `dragzer/system` 宿主承担。
+> 第三方 provider 的声明与启用时厂商选择由 `dragzer/social` 插件提供；OAuth2/OIDC 状态加密、CSRF 校验、绑定与会话签发由 `dragzer/system` 宿主承担。
 
 社交登录支持用户使用第三方平台身份登录管理后台，并把外部身份绑定到已有账号上。安全设计包含 OAuth2 PKCE、`nonce`、`state` 双通道校验（加密 Cookie + Redis 备份）和一次性登录交换码。
 

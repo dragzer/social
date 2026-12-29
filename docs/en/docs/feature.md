@@ -2,7 +2,7 @@
 
 > Excerpted from the `dragzer/system` documentation site; site-relative links (such as `/features/social-login`) resolve against the host docs at <https://github.com/dragzer/system/tree/main/docs/en>.
 >
-> Provider declarations and install-time vendor selection live in the `dragzer/social` plugin; OAuth2/OIDC state encryption, CSRF checks, binding and session issuance remain in the `dragzer/system` host.
+> Provider declarations and enable-time vendor selection live in the `dragzer/social` plugin; OAuth2/OIDC state encryption, CSRF checks, binding and session issuance remain in the `dragzer/system` host.
 
 Social login allows users to use third-party platform identities to log in to the management backend and bind external identities to existing accounts. The security design includes OAuth2 PKCE, `nonce`, `state` dual-channel verification (encrypted cookie + Redis backup) and one-time login exchange code.
 

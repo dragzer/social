@@ -33,7 +33,7 @@ Environment variables:
 | `DRAGZ_BUILD_REPO` | `https://github.com/dragzer/build.git` | Build/release repository URL |
 | `DRAGZ_BUILD_REF` | `v0.1.5` | Build/release branch/tag |
 
-After startup, open "Platform → Plugins → social → Install", select the vendors and enable the plugin.
+After startup, install `social` in "Platform → Plugins", then select the vendors when enabling it.
 
 ## Production deployment
 

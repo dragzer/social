@@ -1,5 +1,5 @@
 // Package social contributes the third-party login providers as one
-// installable plugin. At install time the administrator selects which of the
+// installable plugin. When enabling it, the administrator selects which of the
 // providers to open; only those appear in the catalog, config form and login
 // pages. Admin (sys_user) and member providers are separated by UserType so
 // enabling this plugin can never leak wechat_mini into the admin login page;
@@ -27,11 +27,11 @@ func (Plugin) Meta() plugin.Meta {
 		ID:          "social",
 		Name:        "社交登录",
 		Version:     "0.1.0",
-		Description: "后台管理员与会员端的 OAuth2/OIDC 登录方式（安装时选择开放的厂商）",
+		Description: "后台管理员与会员端的 OAuth2/OIDC 登录方式（启用时选择开放的厂商）",
 		DependsOn:   []string{"system"},
 		Order:       100,
 		Builtin:     false,
-		// The install dialog writes the chosen provider types into this
+		// The enable dialog writes the chosen provider types into this
 		// sys_config key; the catalog and all login handlers read it back.
 		ProviderSelectionKey: "social.enabledProviders",
 		NoUninstall:          true,

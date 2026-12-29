@@ -2,7 +2,7 @@
 
 **English** | [中文](../../zh/docs/README.md)
 
-The `social` plugin declares 11 OAuth/OIDC providers (dual surface `both`: `apple`, `github`, `gitlab`, `google`, `wechat`; admin-only `admin`: `dingtalk`, `feishu`, `wecom`; member-only `member`: `wechat_mini`, `wechat_mp`, `douyin`); the administrator selects which vendors to open at install time. The OAuth login, binding, unbinding, audit and configuration UI live in the `dragzer/system` host.
+The `social` plugin declares 11 OAuth/OIDC providers (dual surface `both`: `apple`, `github`, `gitlab`, `google`, `wechat`; admin-only `admin`: `dingtalk`, `feishu`, `wecom`; member-only `member`: `wechat_mini`, `wechat_mp`, `douyin`); the administrator selects which vendors to open when enabling the plugin. The OAuth login, binding, unbinding, audit and configuration UI live in the `dragzer/system` host.
 
 - Plugin ID: `social`
 - Name: 社交登录 / Social Login (`name` / `nameEn` in `manifest.json`)
@@ -24,7 +24,7 @@ This plugin's `server/migrations/001_init.sql` idempotently adds `plugin_id`, it
 Rebuild and restart admin-api / jobs-runner, then log in as the platform super administrator:
 
 1. Open "Platform → Plugins" (`/platform/plugins`);
-2. Find `social`, click install, choose the vendors to enable, then enable the plugin;
+2. Find `social`, click install, then choose the vendors to open in the enable dialog;
 3. Unselected vendors never appear in the config form, filters, login page or `/api/system/auth-providers/catalog`.
 
 ## 2. Enable and disable

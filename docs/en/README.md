@@ -6,7 +6,7 @@ dragz social login plugin (`social`, version 0.1.0).
 
 - Plugin ID: `social`
 - Name: Social Login
-- Description: OAuth2/OIDC login for admin users and members, with vendor selection at install time
+- Description: OAuth2/OIDC login for admin users and members, with vendor selection at enable time
 - Depends on: `system` (host engine builtin)
 - Host repository: [dragzer/system](https://github.com/dragzer/system)
 
@@ -28,7 +28,7 @@ dzb validate -dir . -system /path/to/system
 dzb assemble -workspace /tmp/staging -system /path/to/system -dir . -force
 ```
 
-Then rebuild and restart the host, select the vendors in "Platform → Plugins → social → Install" and enable the plugin.
+Then rebuild and restart the host, install `social` in "Platform → Plugins", and select the vendors when enabling it.
 
 ## Standalone run
 
