@@ -1,0 +1,49 @@
+# Social login plugin documentation
+
+**English** | [中文](../../zh/docs/README.md)
+
+The `social` plugin declares 8 admin OAuth/OIDC providers and 3 member providers; the administrator selects which vendors to open at install time. The OAuth login, binding, unbinding, audit and configuration UI live in the `dragzer/system` host.
+
+- Plugin ID: `social`
+- Version: `0.1.0`
+- Engine range: `>=1.0.0 <2.0.0`
+- Depends on: `system`
+- Host repository: <https://github.com/dragzer/system>
+
+## 1. Install
+
+```bash
+dzb validate -dir . -system /path/to/system
+dzb assemble -workspace /tmp/staging -system /path/to/system -dir . -force
+cd /tmp/staging/server && go build ./...
+```
+
+The host core migration `003_social_provider_plugin_id.sql` adds `plugin_id` and uniqueness guards to `sys_social_provider`; this plugin's `server/migrations/001_init.sql` seeds `social.enabledProviders` (default `[]`, fail closed) on install.
+
+Rebuild and restart admin-api / jobs-runner, then log in as the platform super administrator:
+
+1. Open "Platform → Plugins" (`/platform/plugins`);
+2. Find `social`, click install, choose the vendors to enable, then enable the plugin;
+3. Unselected vendors never appear in the config form, filters, login page or `/api/system/auth-providers/catalog`.
+
+## 2. Enable and disable
+
+- Disabling removes all contributed providers from the catalog and login entry points while preserving saved `sys_social_provider` rows;
+- `Meta.NoUninstall = true`: the plugin can be disabled but not uninstalled, protecting third-party identity bindings.
+
+## 3. Standalone run and deploy
+
+```bash
+bash deploy/run.sh
+```
+
+See [deploy/README.md](../deploy/README.md) for details.
+
+## 4. Development and CI
+
+- Backend tests: `go test ./plugins/social/...` in the assembled staging `server/`;
+- CI (`.github/workflows/ci.yml`) calls `dragzer/build`'s pinned `.github/workflows/plugin-ci.yml`.
+
+## 5. Feature reference
+
+Full feature, API and configuration details are in [feature.md](feature.md).
