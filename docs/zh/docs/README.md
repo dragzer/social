@@ -5,6 +5,7 @@
 社交登录插件（`social`）声明 8 个后台 OAuth/OIDC provider 与 3 个会员端 provider，并在安装时由管理员勾选开放的厂商；OAuth 登录、绑定、解绑、审计与配置界面由 `dragzer/system` 宿主提供。
 
 - 插件 ID：`social`
+- 名称：社交登录 / Social Login（`manifest.json` 的 `name` / `nameEn`）
 - 版本：`0.1.0`
 - 引擎兼容：`>=1.0.0 <2.0.0`
 - 依赖插件：`system`

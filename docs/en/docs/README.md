@@ -5,6 +5,7 @@
 The `social` plugin declares 8 admin OAuth/OIDC providers and 3 member providers; the administrator selects which vendors to open at install time. The OAuth login, binding, unbinding, audit and configuration UI live in the `dragzer/system` host.
 
 - Plugin ID: `social`
+- Name: 社交登录 / Social Login (`name` / `nameEn` in `manifest.json`)
 - Version: `0.1.0`
 - Engine range: `>=1.0.0 <2.0.0`
 - Depends on: `system`
