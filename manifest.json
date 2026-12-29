@@ -1,0 +1,16 @@
+{
+  "manifestSchemaVersion": 1,
+  "id": "social",
+  "name": "社交登录",
+  "version": "0.1.0",
+  "description": "后台管理员与会员端的 OAuth2/OIDC 登录方式（安装时选择开放的厂商）",
+  "dependsOn": [
+    "system"
+  ],
+  "engineRange": ">=1.0.0 <2.0.0",
+  "frontends": {
+    "admin": {
+      "components": []
+    }
+  }
+}
