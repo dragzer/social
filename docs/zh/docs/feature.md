@@ -50,6 +50,7 @@ WHERE (enabled AND (deleted_at IS NULL));
 - **页面入口**：平台管理 → 配置管理 → 社交配置（`/platform/config?tab=oauth`，组件 `/system/config/index`）
 - **按钮挂载菜单**：`system_config_oauth`（隐藏子菜单节点）
 - **权限前缀**：`system:config:auth-provider*`，全部要求 `Platform: true`
+- **适用账号选择**：新增表单提供「平台用户 / 平台会员 / 两端共用」选择项，用于过滤可选厂商；实际保存的 `user_type` 由所选厂商在插件目录中的声明决定（编辑时锁定），双端厂商保存为 `both` 并只保留一行配置。
 
 | 操作 | 方法 | 路径 | 权限码 | 说明 |
 | --- | --- | --- | --- | --- |

@@ -50,6 +50,7 @@ Meaning: Only one configuration record of the same manufacturer can be enabled u
 - **Page entrance**: Platform management → Configuration management → Social configuration (`/platform/config?tab=oauth`, component `/system/config/index`)
 - **Button mount menu**: `system_config_oauth` (hide submenu node)
 - **Permission Prefix**: `system:config:auth-provider*`, all require `Platform: true`
+- **Account surface selector**: the create form offers Platform user / Platform member / Both to filter the vendor list; the stored `user_type` is stamped from the vendor's catalog declaration (locked on edit), so a dual-surface vendor is stored as `both` in a single row.
 
 | Operation | method | path | Permission code | Description |
 | --- | --- | --- | --- | --- |
