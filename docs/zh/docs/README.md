@@ -18,7 +18,7 @@ dzb assemble -workspace /tmp/staging -system /path/to/system -dir . -force
 cd /tmp/staging/server && go build ./...
 ```
 
-宿主核心迁移 `003_social_provider_plugin_id.sql` 为 `sys_social_provider` 增加 `plugin_id` 列与唯一索引；本插件的 `server/migrations/001_init.sql` 在安装时种子化 `social.enabledProviders`（默认 `[]`，fail closed）。
+本插件的 `server/migrations/001_init.sql` 在安装时幂等地为 `sys_social_provider` 增加 `plugin_id` 列、索引与唯一约束并认领历史行，同时种子化 `social.enabledProviders`（默认 `[]`，fail closed）。
 
 重新编译并重启 admin-api / jobs-runner 后，用平台超管登录：
 

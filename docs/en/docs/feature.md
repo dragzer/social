@@ -39,7 +39,7 @@ ON public.sys_social_provider (user_type, provider_type)
 WHERE (enabled AND (deleted_at IS NULL));
 ```
 
-Meaning: Only one configuration record of the same manufacturer can be enabled under the same `user_type`; multiple unenabled draft configurations can be saved for backup. If you hit this constraint when creating/modifying or enabling a configuration, the backend will return a conflict error, indicating that there is already an enabled item of the same type (consistent with the `uk_social_provider_one_enabled` index in `migrations/001_system_init.sql`).
+Meaning: Only one configuration record of the same manufacturer can be enabled under the same `user_type`; multiple unenabled draft configurations can be saved for backup. If you hit this constraint when creating/modifying or enabling a configuration, the backend will return a conflict error, indicating that there is already an enabled item of the same type (consistent with the `uk_social_provider_one_enabled` index in `migrations/001_init.sql`).
 
 ## 2. Configuration Management (Social Configuration Tab)
 
@@ -112,5 +112,5 @@ OAuth login is divided into three stages: "Callback → Redirect result code →
 - **Binding Log** (`/api/system/logs/oauth`): Only records the binding and unbinding behavior of `bind` / `unbind`, permission code `system:oauth-audit:query` (button name "Query Binding Log").
 
 :::caution Known issue: The menu line on the binding log page is missing
-`GET /api/system/logs/oauth` declares `MenuCode: "system_oauth_audit"`, and the front-end `page-map.tsx` also registers `/system/log/oauth` corresponding to `OAuthAuditPage`, but neither `001_system_init.sql` nor `plugin.sql` inserts the page menu line of `code = 'system_oauth_audit'`. If the permission button of the core plugin cannot find the parent menu, it will trigger the startup failure protection of `plugincenter` (reported as `permission "system:oauth-audit:query" ... has no owning menu`). For the manual repair menu SQL, see [Startup and database issues](/faq/startup).
+`GET /api/system/logs/oauth` declares `MenuCode: "system_oauth_audit"`, and the front-end `page-map.tsx` also registers `/system/log/oauth` corresponding to `OAuthAuditPage`, but neither `001_init.sql` nor `plugin.sql` inserts the page menu line of `code = 'system_oauth_audit'`. If the permission button of the core plugin cannot find the parent menu, it will trigger the startup failure protection of `plugincenter` (reported as `permission "system:oauth-audit:query" ... has no owning menu`). For the manual repair menu SQL, see [Startup and database issues](/faq/startup).
 :::

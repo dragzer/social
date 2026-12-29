@@ -18,7 +18,7 @@ dzb assemble -workspace /tmp/staging -system /path/to/system -dir . -force
 cd /tmp/staging/server && go build ./...
 ```
 
-The host core migration `003_social_provider_plugin_id.sql` adds `plugin_id` and uniqueness guards to `sys_social_provider`; this plugin's `server/migrations/001_init.sql` seeds `social.enabledProviders` (default `[]`, fail closed) on install.
+This plugin's `server/migrations/001_init.sql` idempotently adds `plugin_id`, its index and uniqueness guard to `sys_social_provider`, adopts legacy rows, and seeds `social.enabledProviders` (default `[]`, fail closed) on install.
 
 Rebuild and restart admin-api / jobs-runner, then log in as the platform super administrator:
 

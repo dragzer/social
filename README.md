@@ -35,7 +35,7 @@ dzb assemble -workspace /tmp/staging -system /path/to/system -dir . -force
 # 然后编译 /tmp/staging/server、重启服务，并在「平台管理 → 插件管理 → social → 安装」时勾选厂商
 ```
 
-`server/migrations/001_init.sql` 会在安装时写入 `social.enabledProviders` 默认空列表（fail closed）；`sys_social_provider.plugin_id` 列与唯一索引由宿主核心迁移 `003_social_provider_plugin_id.sql` 提供。
+`server/migrations/001_init.sql` 在安装时幂等地为 `sys_social_provider` 补上 `plugin_id` 列、索引与唯一约束并认领历史行，同时写入 `social.enabledProviders` 默认空列表（fail closed）。
 
 ## 独立运行
 
