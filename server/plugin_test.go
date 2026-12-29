@@ -1,6 +1,7 @@
 package social
 
 import (
+	"strings"
 	"testing"
 
 	"dragz-admin/server/platform/oauth"
@@ -43,5 +44,27 @@ func TestAuthProvidersAreUniqueAndSurfaceIsolated(t *testing.T) {
 	}
 	if admin != 8 || member != 3 {
 		t.Fatalf("admin/member providers = %d/%d, want 8/3", admin, member)
+	}
+}
+
+func TestMigrationsEmbedInitSchemaAndConfigSeed(t *testing.T) {
+	migrations := (Plugin{}).Migrations()
+	if len(migrations) == 0 {
+		t.Fatal("social plugin contributes no migrations")
+	}
+	var found bool
+	for _, m := range migrations {
+		if m.Version != "001" || m.Name != "init" {
+			continue
+		}
+		found = true
+		for _, needle := range []string{"social.enabledProviders", "sys_social_provider", "plugin_id"} {
+			if !strings.Contains(m.SQL, needle) {
+				t.Fatalf("001_init.sql missing %q", needle)
+			}
+		}
+	}
+	if !found {
+		t.Fatal("missing 001_init.sql migration")
 	}
 }

@@ -6,9 +6,17 @@
 package social
 
 import (
+	"embed"
+	"io/fs"
+	"path"
+	"strings"
+
 	"dragz-admin/server/internal/plugin"
 	"dragz-admin/server/platform/oauth"
 )
+
+//go:embed migrations/*.sql
+var migrationFS embed.FS
 
 type Plugin struct{}
 
@@ -29,6 +37,34 @@ func (Plugin) Meta() plugin.Meta {
 }
 
 func (Plugin) Routes() []plugin.Route { return nil }
+
+// Migrations contributes migrations/001_init.sql to the host migration engine.
+// Without this the plugin's schema work (sys_social_provider.plugin_id and the
+// social.enabledProviders config seed) would never run on install, leaving the
+// install-time provider selection with nowhere to write.
+func (Plugin) Migrations() []plugin.Migration {
+	entries, err := fs.ReadDir(migrationFS, "migrations")
+	if err != nil {
+		panic("social: read embedded migrations: " + err.Error())
+	}
+	migrations := make([]plugin.Migration, 0, len(entries))
+	for _, entry := range entries {
+		if entry.IsDir() || !strings.HasSuffix(entry.Name(), ".sql") {
+			continue
+		}
+		base := strings.TrimSuffix(entry.Name(), ".sql")
+		version, migName, found := strings.Cut(base, "_")
+		if !found || version == "" {
+			panic("social: migration " + entry.Name() + " must be named <version>_<name>.sql")
+		}
+		body, err := migrationFS.ReadFile(path.Join("migrations", entry.Name()))
+		if err != nil {
+			panic("social: read migration " + entry.Name() + ": " + err.Error())
+		}
+		migrations = append(migrations, plugin.Migration{Version: version, Name: migName, SQL: string(body)})
+	}
+	return migrations
+}
 
 // AuthProviders lists every provider this plugin owns. The eight admin
 // providers and three member providers are distinguished by UserType, which is
