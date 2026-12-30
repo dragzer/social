@@ -35,7 +35,7 @@ Rebuild and restart admin-api / jobs-runner, then log in as the platform super a
 ## 3. Standalone run and deploy
 
 ```bash
-bash ../build/deploy/dev-cli/plugin-run.sh social
+bash deploy/run.sh
 ```
 
 See [deploy/README.md](../deploy/README.md) for details.

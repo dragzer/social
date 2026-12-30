@@ -17,7 +17,7 @@ manifest.json                 plugin metadata
 server/                       Go plugin source, migrations and tests
 docs/{zh,en}/docs/            feature and installation guide
 docs/{zh,en}/deploy/          standalone run and deploy guide
-../build/deploy/dev-cli/plugin-run.sh   standalone run script
+deploy/run.sh                 standalone run script
 .github/workflows/ci.yml      reusable plugin CI
 ```
 
@@ -33,7 +33,7 @@ Then rebuild and restart the host, install `social` in "Platform → Plugins", a
 ## Standalone run
 
 ```bash
-bash ../build/deploy/dev-cli/plugin-run.sh social
+bash deploy/run.sh
 ```
 
 See [docs/README.md](docs/README.md), [deploy/README.md](deploy/README.md) and [feature.md](docs/feature.md).

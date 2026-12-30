@@ -8,34 +8,33 @@ describes the minimal "host + this plugin" standalone run.
 
 ## One-command local stack
 
-Prerequisites: sibling checkouts of `dragzer/system` and `dragzer/build`, plus Linux/WSL2, Docker Engine + Compose, Go, and Node/pnpm (image builds compile the frontend).
+Prerequisites: Linux or WSL2, Docker Engine + Compose, Go, Git, Node/pnpm.
 
 ```bash
-bash ../build/deploy/dev-cli/plugin-run.sh social
+bash deploy/run.sh
 ```
 
-Execution flow:
+Steps:
 
-1. Reuse the sibling `../system` and `../build` checkouts (overridable via environment variables);
-2. Reuse `build/bin/dzb[.exe]`, or build the `dzb` CLI from the build checkout when missing;
-3. Run `dzb assemble` to produce a staging workspace (host + this plugin + build deploy assets);
-4. Call `build/deploy/scripts/deploy.sh` with that staging workspace as `WORKSPACE_DIR`, starting
-   postgres / redis / admin-api / jobs-runner / admin-web.
+1. Clone (or reuse) `https://github.com/dragzer/system.git` (default `main`) and
+   `https://github.com/dragzer/build.git` (default `v0.1.5`) into `.dragz-work/`;
+2. Build the `dzb` CLI from the build checkout;
+3. Assemble a staging workspace (host + this plugin) with `dzb assemble`;
+4. Call `dragzer/build`'s `deploy/scripts/deploy.sh` with `WORKSPACE_DIR` set to the staging
+   tree to start postgres / redis / admin-api / jobs-runner / admin-web.
 
-Optional environment variables:
+Environment variables:
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| `DRAGZ_WORK_DIR` | `<this repo>/.dragz-work` | staging scratch directory |
-| `STACK_ROOT` / `DRAGZ_SYSTEM_DIR` | `../system` | system host checkout |
-| `DRAGZ_BUILD_DIR` | `../build` | build checkout |
-| `DRAGZ_DZB_BIN` | `build/bin/dzb[.exe]` or auto-built | dzb binary path |
+| `DRAGZ_WORK_DIR` | `<repo>/.dragz-work` | Scratch directory (host/build checkouts and staging) |
+| `DRAGZ_SYSTEM_REPO` | `https://github.com/dragzer/system.git` | Host repository URL |
+| `DRAGZ_SYSTEM_REF` | `main` | Host branch/tag |
+| `DRAGZ_BUILD_REPO` | `https://github.com/dragzer/build.git` | Build/release repository URL |
+| `DRAGZ_BUILD_REF` | `v0.1.5` | Build/release branch/tag |
 
-Extra arguments to `plugin-run.sh` are forwarded to `build/deploy/scripts/deploy.sh`, for example to start without rebuilding images:
+After startup, install `social` in "Platform → Plugins", then select the vendors when enabling it.
 
-```bash
-bash ../build/deploy/dev-cli/plugin-run.sh social --no-build
-```
 ## Production deployment
 
 Production builds go through `dragzer/build`: assemble the staging workspace first, then use it

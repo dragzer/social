@@ -35,7 +35,7 @@ cd /tmp/staging/server && go build ./...
 ## 3. 独立运行与部署
 
 ```bash
-bash ../build/deploy/dev-cli/plugin-run.sh social
+bash deploy/run.sh
 ```
 
 脚本会克隆（或复用）`dragzer/system` 与 `dragzer/build` 到 `.dragz-work/`，编译 `dzb` 并装配 staging 工作区，再调用 build 仓的部署脚本启动完整栈。更多参数见 [deploy/README.md](../deploy/README.md)。
@@ -43,7 +43,7 @@ bash ../build/deploy/dev-cli/plugin-run.sh social
 ## 4. 开发与 CI
 
 - 后端测试：装配进 staging 后在其 `server/` 执行 `go test ./plugins/social/...`
-- CI（`.github/workflows/ci.yml`）：调用 `dragzer/build` 的 `.github/workflows/plugin-ci.yml`（固定 tag），完成 `validate`、装配、导入边界检查、`go build` / `go vet` / `go test -race`、前端 typecheck 与 `build/deploy/dev-cli/plugin-run.sh` 语法检查。
+- CI（`.github/workflows/ci.yml`）：调用 `dragzer/build` 的 `.github/workflows/plugin-ci.yml`（固定 tag），完成 `validate`、装配、导入边界检查、`go build` / `go vet` / `go test -race`、前端 typecheck 与 `deploy/run.sh` 语法检查。
 
 ## 5. 功能说明
 
