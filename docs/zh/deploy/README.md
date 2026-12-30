@@ -7,33 +7,34 @@
 
 ## 一键启动本地全栈
 
-前置条件：Linux 或 WSL2、Docker Engine + Compose、Go、Git、Node/pnpm。
+前置条件：同级目录检出 `dragzer/system` 与 `dragzer/build`，且已安装 Linux/WSL2、Docker Engine + Compose、Go 与 Node/pnpm（镜像构建会编译前端）。
 
 ```bash
-bash deploy/run.sh
+bash ../build/deploy/dev-cli/plugin-run.sh social
 ```
 
 执行流程：
 
-1. 克隆（或复用）`https://github.com/dragzer/system.git`（默认 `main`）与
-   `https://github.com/dragzer/build.git`（默认 `v0.1.5`）到 `.dragz-work/`；
-2. 用 build 仓源码编译 `dzb` CLI；
-3. `dzb assemble` 生成 staging 工作区（宿主 + 本插件）；
-4. 以该 staging 工作区为 `WORKSPACE_DIR` 调用 build 仓 `deploy/scripts/deploy.sh`，启动
+1. 复用同级 `../system` 与 `../build` 检出（可用环境变量覆盖路径）；
+2. 优先复用 `build/bin/dzb[.exe]`，缺失时由 build 仓源码编译 `dzb` CLI；
+3. `dzb assemble` 生成 staging 工作区（宿主 + 本插件 + build 部署资产）；
+4. 以该 staging 工作区为 `WORKSPACE_DIR` 调用 `build/deploy/scripts/deploy.sh`，启动
    postgres / redis / admin-api / jobs-runner / admin-web。
 
 可选环境变量：
 
 | 变量 | 默认值 | 说明 |
 | --- | --- | --- |
-| `DRAGZ_WORK_DIR` | `<本仓库>/.dragz-work` | 临时工作目录（宿主/构建仓检出与 staging） |
-| `DRAGZ_SYSTEM_REPO` | `https://github.com/dragzer/system.git` | 宿主仓库地址 |
-| `DRAGZ_SYSTEM_REF` | `main` | 宿主分支/标签 |
-| `DRAGZ_BUILD_REPO` | `https://github.com/dragzer/build.git` | 构建/发布仓地址 |
-| `DRAGZ_BUILD_REF` | `v0.1.5` | 构建/发布仓分支/标签 |
+| `DRAGZ_WORK_DIR` | `<本仓库>/.dragz-work` | staging 临时工作目录 |
+| `STACK_ROOT` / `DRAGZ_SYSTEM_DIR` | `../system` | 宿主源码检出路径 |
+| `DRAGZ_BUILD_DIR` | `../build` | build 仓检出路径 |
+| `DRAGZ_DZB_BIN` | `build/bin/dzb[.exe]` 或自动构建 | 指定 dzb 二进制 |
 
-启动后在「平台管理 → 插件管理」安装 `social`，再在启用时勾选厂商。
+`plugin-run.sh` 的额外参数会透传给 build 仓 `deploy/scripts/deploy.sh`，例如跳过镜像构建直接启动：
 
+```bash
+bash ../build/deploy/dev-cli/plugin-run.sh social --no-build
+```
 ## 生产部署
 
 生产构建统一走 `dragzer/build` 仓：先装配 staging 工作区，再以该工作区作为构建上下文构建镜像、

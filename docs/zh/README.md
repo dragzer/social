@@ -17,7 +17,7 @@ manifest.json                 插件元数据
 server/                       后端插件源码、迁移与 Go 测试
 docs/{zh,en}/docs/            功能说明与安装配置
 docs/{zh,en}/deploy/          独立运行与部署
-deploy/run.sh                 独立运行/部署脚本
+../build/deploy/dev-cli/plugin-run.sh   独立运行/部署脚本
 .github/workflows/ci.yml      插件 CI
 ```
 
@@ -33,7 +33,7 @@ dzb assemble -workspace /tmp/staging -system /path/to/system -dir . -force
 ## 独立运行
 
 ```bash
-bash deploy/run.sh
+bash ../build/deploy/dev-cli/plugin-run.sh social
 ```
 
 详见 [docs/README.md](docs/README.md)、[deploy/README.md](deploy/README.md) 与 [功能说明](docs/feature.md)。

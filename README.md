@@ -21,7 +21,7 @@ dragz 社交登录插件（`social`，版本 0.1.0）。
 manifest.json                 插件元数据
 server/                       后端插件源码、迁移与 Go 测试
 docs/{zh,en}/                 中英文插件文档
-deploy/run.sh                 独立运行/部署脚本
+../build/deploy/dev-cli/plugin-run.sh   独立运行/部署脚本
 .github/workflows/ci.yml      插件 CI（调用 dragzer/build 的 plugin-ci.yml）
 ```
 
@@ -39,10 +39,10 @@ dzb assemble -workspace /tmp/staging -system /path/to/system -dir . -force
 
 ## 独立运行
 
-`deploy/run.sh` 会拉取 `dragzer/system` 与 `dragzer/build`、用 `dzb assemble` 生成 staging 工作区并启动完整本地栈：
+`build/deploy/dev-cli/plugin-run.sh` 复用同级 `dragzer/system` 与 `dragzer/build` 检出、用 `dzb assemble` 生成 staging 工作区并启动完整本地栈：
 
 ```bash
-bash deploy/run.sh
+bash ../build/deploy/dev-cli/plugin-run.sh social
 ```
 
 详见 [docs/README.md](docs/zh/docs/README.md) 与 [deploy/README.md](docs/zh/deploy/README.md)。
