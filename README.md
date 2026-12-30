@@ -15,12 +15,26 @@ dragz 社交登录插件（`social`，版本 0.1.0）。
 - **本插件声明**：11 个 OAuth/OIDC provider（`apple`、`dingtalk`、`feishu`、`github`、`gitlab`、`google`、`wechat`、`wecom`、`wechat_mini`、`wechat_mp`、`douyin`），通过 `plugin.AuthProviderContributor` 注册。按适用账号分三档：双端 `both` 为 `apple`、`github`、`gitlab`、`google`、`wechat`；仅管理后台 `admin` 为 `dingtalk`、`feishu`、`wecom`；仅会员端 `member` 为 `wechat_mini`、`wechat_mp`、`douyin`。启用时由管理员勾选开放的厂商，结果写入 `sys_config` 的 `social.enabledProviders`。
 - **宿主提供**：`platform/oauth` 安全原语与厂商默认端点、`/api/system/auth-providers/catalog`、社交配置页、登录页、OAuth 登录/绑定/解绑接口与审计。
 
+## 界面预览
+
+| 社交配置 | 新增社交配置 |
+| --- | --- |
+| ![社交配置](images/cn/01-social-config.png) | ![新增社交配置](images/cn/02-social-provider-form.png) |
+
+| 社交绑定 | 社交登录 |
+| --- | --- |
+| ![社交绑定](images/cn/03-social-bindings.png) | ![社交登录](images/cn/04-social-login.png) |
+
 ## 目录
 
 ```
 manifest.json                 插件元数据
 server/                       后端插件源码、迁移与 Go 测试
+admin/                        管理端前端资源（暂无页面组件，社交配置页/登录页/绑定页由宿主提供）
+admin/locales/                中英文文案片段
+admin/page-map.json           管理端路由映射（空数组）
 docs/{zh,en}/                 中英文插件文档
+images/en/ images/cn/         中英文文档截图（admin 截图平铺，同 system 规范）
 ../build/deploy/dev-cli/plugin-run.sh   独立运行/部署脚本
 .github/workflows/ci.yml      插件 CI（调用 dragzer/build 的 plugin-ci.yml）
 ```
