@@ -16,9 +16,9 @@ concurrency:
 jobs:
   plugin:
     name: Plugin social (reusable workflow)
-    uses: dragzer/build/.github/workflows/plugin-ci.yml@v0.1.5
+    uses: dragzer/build/.github/workflows/plugin-ci.yml@v0.1.6
     with:
       plugin_id: social
       plugin_path: plugin
       system_ref: main
-      build_version: v0.1.5
+      build_version: v0.1.6
