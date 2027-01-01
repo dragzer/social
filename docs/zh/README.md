@@ -29,9 +29,7 @@ admin/                        管理端前端资源（暂无页面组件，社�
 admin/locales/                中英文文案片段
 admin/page-map.json           管理端路由映射（空数组）
 docs/{zh,en}/docs/            功能说明与安装配置
-docs/{zh,en}/deploy/          独立运行与部署
 images/en/ images/cn/         中英文文档截图（admin 截图平铺，同 system 规范）
-../build/deploy/dev-cli/plugin-run.sh   独立运行/部署脚本
 .github/workflows/ci.yml      插件 CI
 ```
 
@@ -44,13 +42,18 @@ dzb assemble -workspace /tmp/staging -system /path/to/system -dir . -force
 
 编译并重启宿主后在「平台管理 → 插件管理 → social」安装插件，再在启用时勾选要开放的厂商。
 
-## 独立运行
+## 独立运行与部署
+
+插件编译进宿主二进制，因此「单独运行插件」= 宿主 + 本插件的最小栈。在仓库家族工作区（`system/`、`build/` 与本插件仓库同级检出）里用 `build` 仓的 `dev` CLI 启动（zero-copy devgen，无需先 `dzb assemble`）：
 
 ```bash
-bash ../build/deploy/dev-cli/plugin-run.sh social
+cd ../build
+go build -o bin/dev ./cmd/dev          # 需要 PATH 中有 air：go install github.com/air-verse/air@v1.61.7
+./bin/dev up --plugin social all        # 首次：起 postgres/redis + 迁移 + 渲染配置 + 全部服务
+./bin/dev up --plugin social            # 日常：只起服务（Go 由 air、前端由 Vite 热重载）
 ```
 
-详见 [docs/README.md](docs/README.md)、[deploy/README.md](deploy/README.md) 与 [功能说明](docs/feature.md)。
+（Windows 下可执行文件为 `bin/dev.exe`。）不带 `--plugin` 时默认装载工作区下全部已发现插件（`system` 始终包含）；`--plugin` 只缩小本次运行范围，不会写入配置。启动后用平台超管登录「平台管理 → 插件管理」启用插件；日志在 `build/.dev/logs/`（`./bin/dev logs -f` 跟踪，`./bin/dev status` 查看状态）。生产部署见 [deploy/README.md](deploy/README.md)。
 
 ## 许可证
 

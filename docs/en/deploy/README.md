@@ -3,41 +3,38 @@
 **English** | [中文](../../zh/deploy/README.md)
 
 `social` is a compile-time plugin: it has no separate process and is assembled with the
-`dragzer/system` host into the same `admin-api` / `jobs-runner` binaries. This directory
-describes the minimal "host + this plugin" standalone run.
+`dragzer/system` host into the same `admin-api` / `jobs-runner` binaries. This guide covers
+the minimal "host + this plugin" setup.
 
-## One-command local stack
+## Local development
 
-Prerequisites: sibling checkouts of `dragzer/system` and `dragzer/build`, plus Linux/WSL2, Docker Engine + Compose, Go, and Node/pnpm (image builds compile the frontend).
-
-```bash
-bash ../build/deploy/dev-cli/plugin-run.sh social
-```
-
-Execution flow:
-
-1. Reuse the sibling `../system` and `../build` checkouts (overridable via environment variables);
-2. Reuse `build/bin/dzb[.exe]`, or build the `dzb` CLI from the build checkout when missing;
-3. Run `dzb assemble` to produce a staging workspace (host + this plugin + build deploy assets);
-4. Call `build/deploy/scripts/deploy.sh` with that staging workspace as `WORKSPACE_DIR`, starting
-   postgres / redis / admin-api / jobs-runner / admin-web.
-
-Optional environment variables:
-
-| Variable | Default | Description |
-| --- | --- | --- |
-| `DRAGZ_WORK_DIR` | `<this repo>/.dragz-work` | staging scratch directory |
-| `STACK_ROOT` / `DRAGZ_SYSTEM_DIR` | `../system` | system host checkout |
-| `DRAGZ_BUILD_DIR` | `../build` | build checkout |
-| `DRAGZ_DZB_BIN` | `build/bin/dzb[.exe]` or auto-built | dzb binary path |
-
-Extra arguments to `plugin-run.sh` are forwarded to `build/deploy/scripts/deploy.sh`, for example to start without rebuilding images:
+From the repository-family workspace (`system/`, `build/` and this plugin checkout side by side), start the full local stack through the `build` repository's `dev` CLI (zero-copy devgen, Go hot-reloaded by air, frontend by Vite):
 
 ```bash
-bash ../build/deploy/dev-cli/plugin-run.sh social --no-build
+cd ../build
+go build -o bin/dev ./cmd/dev          # requires air on PATH: go install github.com/air-verse/air@v1.61.7
+./bin/dev up --plugin social all        # first run: postgres/redis + migrations + rendered config + all services
+./bin/dev up --plugin social            # daily: services only
 ```
+
+Prerequisites:
+
+| Dependency | Notes |
+| --- | --- |
+| Docker Engine + Compose | `dev` runs `postgres:16-alpine` and `redis:7.4-alpine` in containers |
+| Go | Version declared in `system/server/go.mod`; builds `dev`, `dzb` and the host services |
+| air | `go install github.com/air-verse/air@v1.61.7`, hot-reloads the Go services |
+| Node.js 22 + pnpm 12 | Admin frontend Vite dev server |
+
+Without `--plugin` every discovered plugin in the workspace is loaded (`system` is always included); `--plugin` only narrows this run and is not persisted. Use `./bin/dev status`, `./bin/dev logs -f` (files under `build/.dev/logs/`) and `./bin/dev down` (`down all` also stops infra). On Windows the binary is `bin/dev.exe`.
+
 ## Production deployment
 
-Production builds go through `dragzer/build`: assemble the staging workspace first, then use it
-as the build context for images and release bundles. See [`dragzer/build`](https://github.com/dragzer/build)
-`docs/deploy.md` and `docs/release.md`.
+Production builds go through `dragzer/build`: assemble the staging workspace first, then use it as the build context for images and release bundles. The assembly entry point is `dzb assemble` (the host's legacy scripts are no longer used):
+
+```bash
+dzb assemble -workspace /tmp/staging -system /path/to/system -dir . -force
+WORKSPACE_DIR=/tmp/staging bash /path/to/build/deploy/scripts/deploy.sh --prod --tag vX.Y.Z
+```
+
+For release, bundle, k3s manifests and secrets, see `docs/en/docs/deploy.md` and `docs/en/docs/release.md` in [`dragzer/build`](https://github.com/dragzer/build).

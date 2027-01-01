@@ -29,9 +29,7 @@ admin/                        admin frontend assets (no page components yet; the
 admin/locales/                zh/en locale fragments
 admin/page-map.json           admin route mapping (empty array)
 docs/{zh,en}/docs/            feature and installation guide
-docs/{zh,en}/deploy/          standalone run and deploy guide
 images/en/ images/cn/         zh/en documentation screenshots (admin shots flat, same convention as system)
-../build/deploy/dev-cli/plugin-run.sh   standalone run script
 .github/workflows/ci.yml      reusable plugin CI
 ```
 
@@ -44,13 +42,18 @@ dzb assemble -workspace /tmp/staging -system /path/to/system -dir . -force
 
 Then rebuild and restart the host, install `social` in "Platform → Plugins", and select the vendors when enabling it.
 
-## Standalone run
+## Standalone run and deployment
+
+The plugin is compiled into the host binary, so "running the plugin alone" means the minimal stack of host + this plugin. From the repository-family workspace (`system/`, `build/` and this plugin checkout side by side), start it through the `build` repository's `dev` CLI (zero-copy devgen, no prior `dzb assemble`):
 
 ```bash
-bash ../build/deploy/dev-cli/plugin-run.sh social
+cd ../build
+go build -o bin/dev ./cmd/dev          # requires air on PATH: go install github.com/air-verse/air@v1.61.7
+./bin/dev up --plugin social all        # first run: postgres/redis + migrations + rendered config + all services
+./bin/dev up --plugin social            # daily: services only (air / Vite hot reload)
 ```
 
-See [docs/README.md](docs/README.md), [deploy/README.md](deploy/README.md) and [feature.md](docs/feature.md).
+(On Windows the binary is `bin/dev.exe`.) Without `--plugin` every discovered plugin in the workspace is loaded (`system` is always included); `--plugin` only narrows this run and is not persisted. After startup, log in as the platform super admin and enable the plugin under Platform Admin → Plugin Management; logs live in `build/.dev/logs/` (`./bin/dev logs -f`, `./bin/dev status`). Production deployment: [deploy/README.md](deploy/README.md).
 
 ## License
 
